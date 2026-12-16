@@ -118,14 +118,14 @@ bool RasterImage::loadStb(void *_ctx, const char *filename) {
 }
 
 typedef struct __attribute__((packed)) {
-	uint16_t magic = 0x4D42;
+	uint16_t magic; // 0x4D42
 	uint32_t size;
 	uint16_t reserved[2];
 	uint32_t offset;
-	uint32_t core_header_size = 12;
+	uint32_t core_header_size; // 12
 	uint16_t width;
 	uint16_t height;
-	uint16_t planes = 1;
+	uint16_t planes; // 1
 	uint16_t bpp;
 } bmp_header_t;
 
@@ -141,10 +141,13 @@ bool RasterImage::saveFile(const char *filename) {
 	if (!f) return false;
 
 	bmp_header_t header;
+	header.magic = 0x4D42;
 	header.size = sizeof(bmp_header_t) + (width * height * 3);
 	header.offset = sizeof(bmp_header_t);
+	header.core_header_size = 12;
 	header.width = width;
 	header.height = height;
+	header.planes = 1;
 	header.bpp = get_component_size() * 8;
 	if (fwrite(&header, sizeof(header), 1, f) <= 0) return false;
 	for (int y = height - 1; y >= 0; y--) {
